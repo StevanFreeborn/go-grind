@@ -57,5 +57,5 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
       - name: Build Docker image
-        run: docker build -t go-grind.stevanfreeborn.com .
+        run: docker build --file API.Dockerfile -t go-grind.stevanfreeborn.com_api .
 

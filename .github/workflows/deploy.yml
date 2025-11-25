@@ -31,8 +31,8 @@ jobs:
         run: echo "version=$(date +%Y.%m.%d.%H%M%S)" >> $GITHUB_OUTPUT
       - name: Build and push server image
         run: |
-          TAG=${{ secrets.DOCKERHUB_USERNAME }}/go-grind.stevanfreeborn.com:${{ steps.version.outputs.version }}
-          docker build -t $TAG .
+          TAG=${{ secrets.DOCKERHUB_USERNAME }}/go-grind.stevanfreeborn.com:${{ steps.version.outputs.version }}-api
+          docker build --file API.Dockerfile -t $TAG .
           docker push $TAG
   deploy:
     name: Deploy to server
@@ -50,15 +50,15 @@ jobs:
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_KEY }}
           script: |
-            TAG=${{ secrets.DOCKERHUB_USERNAME }}/go-grind.stevanfreeborn.com:${{ needs.build.outputs.version }}
+            TAG=${{ secrets.DOCKERHUB_USERNAME }}/go-grind.stevanfreeborn.com:${{ needs.build.outputs.version }}-api
 
-            docker stop go-grind.stevanfreeborn.com
-            docker rm go-grind.stevanfreeborn.com
+            docker stop go-grind.stevanfreeborn.com_api
+            docker rm go-grind.stevanfreeborn.com_api
 
             docker pull $TAG
             docker run \
               --restart always \
               -d \
               -p 2000:2000 \
-              --name go-grind.stevanfreeborn.com \
+              --name go-grind.stevanfreeborn.com_api \
               $TAG
