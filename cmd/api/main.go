@@ -12,12 +12,22 @@ import (
 
 	"github.com/StevanFreeborn/go-grind/internal/handlers"
 	"github.com/StevanFreeborn/go-grind/internal/middleware"
+	"github.com/StevanFreeborn/go-grind/internal/models/coffee"
+	"github.com/StevanFreeborn/go-grind/internal/persistence/store"
 )
 
 func main() {
 	mux := http.NewServeMux()
 
+	store := store.NewMemoryStore[coffee.Coffee]()
+	coffeeHandler := handlers.NewCoffeeHandler(store)
+
 	mux.HandleFunc("GET /health", handlers.HealthCheck)
+	mux.HandleFunc("POST /coffees", coffeeHandler.Create)
+	mux.HandleFunc("GET /coffees", coffeeHandler.GetAll)
+	mux.HandleFunc("GET /coffees/{id}", coffeeHandler.Get)
+	mux.HandleFunc("PUT /coffees/{id}", coffeeHandler.Replace)
+	mux.HandleFunc("DELETE /coffees/{id}", coffeeHandler.Remove)
 
 	loggingMiddleware := middleware.Logging(os.Stdout)
 	loggingMux := loggingMiddleware(mux)
